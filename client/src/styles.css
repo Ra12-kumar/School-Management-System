@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+  --color-navy: #172554;
+  --color-navy-soft: #243466;
+  --color-slate-ink: #334155;
+  /* Secondary text. Darker than the Tailwind default to pass contrast on the muted page. */
+  --color-slate-500: #52617a;
+  --color-muted: #f1f3f5;
+  --color-surface: #f8f9fa;
+  --color-field: #fcfcfd;
+  --color-line: #d8dee5;
+  --color-line-strong: #b9c2ce;
+  --color-accent: #2563eb;
+  --color-accent-strong: #1d4fc4;
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-danger: #b91c1c;
+
+  /* Radius follows purpose: controls are tight, containers slightly softer. */
+  --radius-tag: 2px;
+  --radius-control: 3px;
+  --radius-panel: 4px;
+  --radius-dialog: 6px;
+}
+
+html {
+  background: var(--color-muted);
+  color: var(--color-slate-ink);
+  font-family: var(--font-sans);
+}
+body {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+h1, h2, h3 {
+  color: var(--color-navy);
+}
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+dialog::backdrop {
+  background: rgb(23 37 84 / 0.45);
+}
+
+@keyframes pulse-block {
+  50% { opacity: 0.5; }
+}
+.skeleton {
+  background: var(--color-line);
+  border-radius: var(--radius-tag);
+  animation: pulse-block 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}

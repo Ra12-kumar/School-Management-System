@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+server/.pgdata/
+client/dist/
+coverage/
+test-results/
+playwright-report/
+*.log
+server/storage-data/
+e2e/.pgdir

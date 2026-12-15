@@ -1,0 +1,89 @@
+# Render Blueprint: two web instances behind Render's load balancer, one worker and a key value store.
+# Not yet applied to a Render account. See docs/DEPLOYMENT.md, including the single service option.
+# Values marked sync: false are typed into the Render dashboard and never stored in this file.
+services:
+  - type: web
+    name: school-crm-web
+    runtime: node
+    plan: starter
+    numInstances: 2
+    buildCommand: npm ci --include=dev && npm run build
+    preDeployCommand: npm run db:setup
+    startCommand: npm start
+    healthCheckPath: /health/ready
+    envVars:
+      - fromGroup: school-crm-common
+      - key: RUN_SCHEDULER
+        value: "false"
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: school-crm-cache, property: connectionString }
+      - { key: DATABASE_URL, sync: false }
+      - { key: DIRECT_URL, sync: false }
+      - { key: ENCRYPTION_KEY, sync: false }
+      - { key: APP_ORIGIN, sync: false }
+      - { key: CONTACT_EMAIL, sync: false }
+      - { key: CONTACT_PHONE, sync: false }
+      - { key: CONTACT_WHATSAPP, sync: false }
+      - { key: GA_MEASUREMENT_ID, sync: false }
+      - { key: GOOGLE_SITE_VERIFICATION, sync: false }
+      - { key: S3_ENDPOINT, sync: false }
+      - { key: S3_REGION, sync: false }
+      - { key: S3_BUCKET, sync: false }
+      - { key: S3_ACCESS_KEY_ID, sync: false }
+      - { key: S3_SECRET_ACCESS_KEY, sync: false }
+      - { key: RAZORPAY_KEY_ID, sync: false }
+      - { key: RAZORPAY_KEY_SECRET, sync: false }
+      - { key: RAZORPAY_WEBHOOK_SECRET, sync: false }
+      - { key: SMTP_URL, sync: false }
+      - { key: MAIL_FROM, sync: false }
+      - { key: TWILIO_ACCOUNT_SID, sync: false }
+      - { key: TWILIO_AUTH_TOKEN, sync: false }
+      - { key: TWILIO_FROM, sync: false }
+      - { key: WHATSAPP_TOKEN, sync: false }
+      - { key: WHATSAPP_PHONE_NUMBER_ID, sync: false }
+      - { key: WHATSAPP_APP_SECRET, sync: false }
+      - { key: WHATSAPP_VERIFY_TOKEN, sync: false }
+
+  - type: worker
+    name: school-crm-worker
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --include=dev && npm run generate -w server
+    startCommand: npm run worker
+    envVars:
+      - fromGroup: school-crm-common
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: school-crm-cache, property: connectionString }
+      - { key: DATABASE_URL, fromService: { type: web, name: school-crm-web, envVarKey: DATABASE_URL } }
+      - { key: ENCRYPTION_KEY, fromService: { type: web, name: school-crm-web, envVarKey: ENCRYPTION_KEY } }
+      - { key: APP_ORIGIN, fromService: { type: web, name: school-crm-web, envVarKey: APP_ORIGIN } }
+      - { key: S3_ENDPOINT, fromService: { type: web, name: school-crm-web, envVarKey: S3_ENDPOINT } }
+      - { key: S3_REGION, fromService: { type: web, name: school-crm-web, envVarKey: S3_REGION } }
+      - { key: S3_BUCKET, fromService: { type: web, name: school-crm-web, envVarKey: S3_BUCKET } }
+      - { key: S3_ACCESS_KEY_ID, fromService: { type: web, name: school-crm-web, envVarKey: S3_ACCESS_KEY_ID } }
+      - { key: S3_SECRET_ACCESS_KEY, fromService: { type: web, name: school-crm-web, envVarKey: S3_SECRET_ACCESS_KEY } }
+      - { key: SMTP_URL, fromService: { type: web, name: school-crm-web, envVarKey: SMTP_URL } }
+      - { key: MAIL_FROM, fromService: { type: web, name: school-crm-web, envVarKey: MAIL_FROM } }
+      - { key: TWILIO_ACCOUNT_SID, fromService: { type: web, name: school-crm-web, envVarKey: TWILIO_ACCOUNT_SID } }
+      - { key: TWILIO_AUTH_TOKEN, fromService: { type: web, name: school-crm-web, envVarKey: TWILIO_AUTH_TOKEN } }
+      - { key: TWILIO_FROM, fromService: { type: web, name: school-crm-web, envVarKey: TWILIO_FROM } }
+      - { key: WHATSAPP_TOKEN, fromService: { type: web, name: school-crm-web, envVarKey: WHATSAPP_TOKEN } }
+      - { key: WHATSAPP_PHONE_NUMBER_ID, fromService: { type: web, name: school-crm-web, envVarKey: WHATSAPP_PHONE_NUMBER_ID } }
+
+  - type: keyvalue
+    name: school-crm-cache
+    plan: starter
+    # BullMQ loses jobs if keys can be evicted.
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
+
+envVarGroups:
+  - name: school-crm-common
+    envVars:
+      - { key: NODE_VERSION, value: "24" }
+      - { key: NODE_ENV, value: production }
+      - { key: TRUST_PROXY, value: "1" }
+      - { key: CANONICAL_REDIRECT, value: "true" }
+      - { key: STORAGE_DRIVER, value: s3 }
+      - { key: ALLOW_SCHOOL_REGISTRATION, value: "true" }
+      - { key: JWT_ACCESS_SECRET, generateValue: true }

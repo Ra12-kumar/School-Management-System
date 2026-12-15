@@ -1,0 +1,29 @@
+{
+  "name": "school-management-crm",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup:env": "node server/scripts/setup-env.js",
+    "db:local": "npm run db:local -w server",
+    "db:setup": "npm run db:setup -w server",
+    "dev:server": "npm run dev -w server",
+    "dev:client": "npm run dev -w client",
+    "build": "npm run generate -w server && npm run build -w client",
+    "start": "npm start -w server",
+    "worker": "npm run worker -w server",
+    "test": "npm test -w server",
+    "test:e2e": "playwright test",
+    "docs": "npm run docs -w server"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0"
+  }
+}
